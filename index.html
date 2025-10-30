@@ -1,0 +1,500 @@
+code Html play_circle download content_copy expand_less
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Генератор случайных пар</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔀</text></svg>"
+    />
+    <style>
+      :root {
+        --bg-color: #f4f7f9;
+        --text-color: #1a1a1a;
+        --primary-color: #007bff;
+        --primary-hover: #0056b3;
+        --secondary-color: #6c757d;
+        --secondary-hover: #5a6268;
+        --card-bg: #ffffff;
+        --border-color: #d1d9e0;
+        --shadow-color: rgba(0, 0, 0, 0.1);
+        --toast-bg: rgba(26, 26, 26, 0.9);
+        --toast-text: #ffffff;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg-color: #1a1a1a;
+          --text-color: #f0f0f0;
+          --primary-color: #0d6efd;
+          --primary-hover: #0b5ed7;
+          --secondary-color: #adb5bd;
+          --secondary-hover: #c2c8ce;
+          --card-bg: #2c2c2c;
+          --border-color: #444;
+          --shadow-color: rgba(0, 0, 0, 0.4);
+          --toast-bg: rgba(230, 230, 230, 0.9);
+          --toast-text: #1a1a1a;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+          "Segoe UI Symbol";
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        line-height: 1.6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1rem;
+        min-height: 100vh;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      h1 {
+        font-size: clamp(1.5rem, 5vw, 2.5rem);
+        color: var(--primary-color);
+        text-align: center;
+      }
+
+      #result-container {
+        font-size: clamp(2rem, 8vw, 3.5rem);
+        font-weight: bold;
+        text-align: center;
+        padding: 1.5rem 2rem;
+        margin: 1rem 0;
+        background-color: var(--card-bg);
+        border-radius: 12px;
+        box-shadow: 0 4px 15px var(--shadow-color);
+        min-height: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        max-width: 800px;
+        opacity: 0;
+        transform: scale(0.95);
+        transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+      }
+
+      #result-container.visible {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .controls,
+      .storage-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+
+      button {
+        font-size: 1rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.1s ease;
+        font-weight: 500;
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      #generate-btn {
+        background-color: var(--primary-color);
+        color: white;
+      }
+      #generate-btn:hover {
+        background-color: var(--primary-hover);
+      }
+
+      .secondary-btn {
+        background-color: var(--secondary-color);
+        color: var(--bg-color);
+      }
+      .secondary-btn:hover {
+        background-color: var(--secondary-hover);
+      }
+
+      .columns-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        width: 100%;
+      }
+
+      .column {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .column h2 {
+        font-size: 1.2rem;
+        text-align: center;
+        opacity: 0.8;
+      }
+
+      .column textarea {
+        width: 100%;
+        height: 300px;
+        padding: 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background-color: var(--card-bg);
+        color: var(--text-color);
+        font-family: inherit;
+        font-size: 1rem;
+        resize: vertical;
+      }
+
+      .settings {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        width: 100%;
+        max-width: 500px;
+      }
+
+      .settings summary {
+        cursor: pointer;
+        font-weight: 500;
+        padding: 0.5rem 0;
+      }
+
+      .settings-content {
+        padding: 1rem 0 0.5rem;
+      }
+
+      .checkbox-container {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      #no-repeat-checkbox {
+        width: 1.2em;
+        height: 1.2em;
+      }
+
+      .info-text {
+        margin-top: 2rem;
+        font-size: 0.9rem;
+        color: var(--secondary-color);
+        text-align: center;
+      }
+
+      #toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background-color: var(--toast-bg);
+        color: var(--toast-text);
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+      }
+
+      #toast.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Генератор случайных пар</h1>
+
+      <div id="result-container"></div>
+
+      <div class="controls">
+        <button id="generate-btn">Сгенерировать</button>
+        <button id="copy-btn" class="secondary-btn">Копировать</button>
+        <button id="reset-btn" class="secondary-btn">Сбросить</button>
+      </div>
+
+      <div class="columns-container">
+        <div class="column">
+          <h2>Колонка 1</h2>
+          <textarea id="list1"></textarea>
+        </div>
+        <div class="column">
+          <h2>Колонка 2</h2>
+          <textarea id="list2"></textarea>
+        </div>
+        <div class="column">
+          <h2>Колонка 3</h2>
+          <textarea id="list3"></textarea>
+        </div>
+      </div>
+
+      <details class="settings">
+        <summary>Настройки</summary>
+        <div class="settings-content">
+          <div class="checkbox-container">
+            <input type="checkbox" id="no-repeat-checkbox" checked />
+            <label for="no-repeat-checkbox">Не повторять слова до сброса</label>
+          </div>
+        </div>
+      </details>
+
+      <div class="storage-controls">
+        <button id="save-btn" class="secondary-btn">Сохранить списки</button>
+        <button id="load-btn" class="secondary-btn">
+          Загрузить сохранённые
+        </button>
+      </div>
+
+      <p class="info-text">
+        Сайт работает офлайн. Данные списков сохраняются в браузере.
+      </p>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // --- DOM Элементы ---
+        const textareas = [
+          document.getElementById("list1"),
+          document.getElementById("list2"),
+          document.getElementById("list3"),
+        ];
+        const generateBtn = document.getElementById("generate-btn");
+        const copyBtn = document.getElementById("copy-btn");
+        const resetBtn = document.getElementById("reset-btn");
+        const saveBtn = document.getElementById("save-btn");
+        const loadBtn = document.getElementById("load-btn");
+        const noRepeatCheckbox = document.getElementById("no-repeat-checkbox");
+        const resultContainer = document.getElementById("result-container");
+        const toast = document.getElementById("toast");
+
+        // --- Состояние ---
+        let usedWords = [new Set(), new Set(), new Set()];
+
+        const defaultLists = [
+          "Роботы\nИскусственный интеллект\nVR\nИнтернет\nКосмос\nДроны\nКиберспорт\nПриложения\n3D-печать\nИнновации\nБеспилотники",
+          "Поэзия\nЖивопись\nТеатр\nМузыка\nТанцы\nФотография\nКино\nМода\nЛитература\nФольклор\nКомиксы",
+          "Физика\nБиология\nПсихология\nИстория\nМатематика\nИнженерия\nМозг\nИсследование\nЭксперимент\nЛаборатория\nИнновации",
+        ];
+
+        // --- Функции ---
+
+        /**
+         * Получает и очищает списки слов из текстовых полей.
+         * @returns {string[][]} Массив с тремя массивами слов.
+         */
+        function getLists() {
+          return textareas.map((textarea) =>
+            textarea.value
+              .split("\n")
+              .map((line) => line.trim())
+              .filter((line) => line !== "")
+          );
+        }
+
+        /**
+         * Показывает всплывающее уведомление (тост).
+         * @param {string} message - Текст сообщения.
+         * @param {number} duration - Длительность показа в мс.
+         */
+        function showToast(message, duration = 3000) {
+          toast.textContent = message;
+          toast.classList.add("show");
+          setTimeout(() => {
+            toast.classList.remove("show");
+          }, duration);
+        }
+
+        /**
+         * Сохраняет содержимое текстовых полей в localStorage.
+         */
+        function saveToLocalStorage() {
+          textareas.forEach((textarea, index) => {
+            localStorage.setItem(`list${index + 1}`, textarea.value);
+          });
+          showToast("Списки сохранены!");
+        }
+
+        /**
+         * Загружает списки из localStorage или устанавливает по умолчанию.
+         */
+        function loadFromLocalStorage() {
+          textareas.forEach((textarea, index) => {
+            const savedList = localStorage.getItem(`list${index + 1}`);
+            textarea.value =
+              savedList !== null ? savedList : defaultLists[index];
+          });
+          showToast("Списки загружены.", 1500);
+        }
+
+        /**
+         * Сбрасывает историю использованных слов.
+         */
+        function resetHistory() {
+          usedWords = [new Set(), new Set(), new Set()];
+          showToast("История повторений сброшена.");
+        }
+
+        /**
+         * Выбирает случайное слово из списка, учитывая набор уже использованных.
+         * @param {string[]} list - Список слов для выбора.
+         * @param {Set<string>} usedSet - Set использованных слов для этого списка.
+         * @returns {string|null} Выбранное слово или null, если не осталось вариантов.
+         */
+        function pickWord(list, usedSet) {
+          const availableWords = noRepeatCheckbox.checked
+            ? list.filter((word) => !usedSet.has(word))
+            : list;
+
+          if (availableWords.length === 0) {
+            return null;
+          }
+
+          const word =
+            availableWords[Math.floor(Math.random() * availableWords.length)];
+
+          if (noRepeatCheckbox.checked) {
+            usedSet.add(word);
+          }
+          return word;
+        }
+
+        /**
+         * Отрисовывает результат в DOM.
+         * @param {string} word1 - Первое слово.
+         * @param {string} word2 - Второе слово.
+         */
+        function renderResult(word1, word2) {
+          resultContainer.classList.remove("visible");
+
+          // Защита от XSS через textContent
+          const span1 = document.createElement("span");
+          const span2 = document.createElement("span");
+          span1.textContent = word1;
+          span2.textContent = word2;
+
+          resultContainer.innerHTML = "";
+          resultContainer.appendChild(span1);
+          resultContainer.append(" — ");
+          resultContainer.appendChild(span2);
+
+          // Даем браузеру время на рефлоу для анимации
+          setTimeout(() => {
+            resultContainer.classList.add("visible");
+          }, 50);
+        }
+
+        /**
+         * Основная логика генерации пары.
+         */
+        function handleGenerate() {
+          const lists = getLists();
+          const availableColumnIndices = lists
+            .map((list, index) => (list.length > 0 ? index : -1))
+            .filter((index) => index !== -1);
+
+          if (availableColumnIndices.length < 2) {
+            showToast(
+              "Ошибка: нужно как минимум два непустых списка для генерации."
+            );
+            return;
+          }
+
+          // Выбираем два разных индекса колонок
+          const idx1 = Math.floor(
+            Math.random() * availableColumnIndices.length
+          );
+          let colIndex1 = availableColumnIndices.splice(idx1, 1)[0];
+
+          const idx2 = Math.floor(
+            Math.random() * availableColumnIndices.length
+          );
+          let colIndex2 = availableColumnIndices.splice(idx2, 1)[0];
+
+          const word1 = pickWord(lists[colIndex1], usedWords[colIndex1]);
+          if (word1 === null) {
+            showToast(
+              'Слова в одной из колонок закончились. Нажмите "Сбросить".'
+            );
+            return;
+          }
+
+          const word2 = pickWord(lists[colIndex2], usedWords[colIndex2]);
+          if (word2 === null) {
+            // Возвращаем первое слово обратно в пул, т.к. пара не сгенерировалась
+            if (noRepeatCheckbox.checked) usedWords[colIndex1].delete(word1);
+            showToast(
+              'Слова во второй колонке закончились. Нажмите "Сбросить".'
+            );
+            return;
+          }
+
+          renderResult(word1, word2);
+        }
+
+        /**
+         * Копирует результат в буфер обмена.
+         */
+        function copyResult() {
+          const textToCopy = resultContainer.textContent;
+          if (!textToCopy) {
+            showToast("Сначала сгенерируйте пару.", 1500);
+            return;
+          }
+
+          navigator.clipboard
+            .writeText(textToCopy)
+            .then(() => {
+              showToast("Скопировано в буфер обмена!");
+            })
+            .catch((err) => {
+              showToast("Ошибка при копировании.");
+              console.error("Could not copy text: ", err);
+            });
+        }
+
+        // --- Инициализация и обработчики событий ---
+
+        generateBtn.addEventListener("click", handleGenerate);
+        copyBtn.addEventListener("click", copyResult);
+        resetBtn.addEventListener("click", resetHistory);
+        saveBtn.addEventListener("click", saveToLocalStorage);
+        loadBtn.addEventListener("click", loadFromLocalStorage);
+
+        // Первоначальная загрузка
+        loadFromLocalStorage();
+      });
+    </script>
+  </body>
+</html>
